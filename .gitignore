@@ -1,0 +1,5 @@
+# Private: holds the real email login. Copy send-mail-smtp.example.php instead.
+send-mail-smtp.php
+
+.DS_Store
+*.log
