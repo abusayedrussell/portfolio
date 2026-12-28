@@ -16,6 +16,7 @@ A single-page site written by hand in HTML, CSS and JavaScript, with a small PHP
 - **Scroll animation** with GSAP and ScrollTrigger, and smooth scrolling with Lenis
 - **Project showcase** with card and index views, plus a filterable project list
 - **Case study** that scrolls sideways on desktop and stacks on smaller screens
+- **WordPress.org plugins** that appear by themselves when a new one is published on either profile
 - **Code samples** in tabs, with long lines that wrap to fit the screen
 - **Contact form** with inline validation, a spam trap and a branded HTML email
 - **SEO** with a canonical URL, link previews, structured data and a sitemap
@@ -67,19 +68,22 @@ You need PHP 7.4 or newer with the `mbstring` and `openssl` extensions. PHP is o
 ```text
 portfolio/
 ├── index.html                    Main page
-├── thanks.html                   Thank-you page, used when JavaScript is off
+├── thanks.html                   Thank-you page, shown after the contact form is sent
+├── 404.html                      Page shown for addresses that do not exist; complete in one file
 ├── send-mail.php                 Checks the form and sends the message
 ├── send-mail-smtp.example.php    Example email settings, safe to share
 ├── email-template.php            Design of the email
 ├── robots.txt                    Rules for search engines
 ├── sitemap.xml                   Page list for search engines
-├── Abu_Sayed_Russell_Resume.pdf  Résumé download
+├── Abu_Sayed_Russell_Resume.pdf  Résumé download (also _Light and _ATS versions)
 └── assets/
     ├── css/styles.css            All styles
     ├── js/app.js                 All page behaviour and animation
+    ├── js/resume-pdf.js          The PDF tab of the résumé page
+    ├── js/wporg-plugins.js       Shows new WordPress.org plugins automatically
     ├── fonts/                    Local web fonts
     ├── texture/                  Background textures
-    ├── vendor/                   GSAP, ScrollTrigger and Lenis
+    ├── vendor/                   GSAP, ScrollTrigger, Lenis and PDF.js
     └── work/                     Portrait and project covers
 ```
 
@@ -90,8 +94,10 @@ portfolio/
 | Colours and fonts | The variables at the top of `assets/css/styles.css` |
 | Page text | `index.html` |
 | The "More projects" list | The project list in `assets/js/app.js` |
+| WordPress.org profiles checked for new plugins | `PROFILES` in `assets/js/wporg-plugins.js` |
+| References | The `<figure>` blocks in `index.html`; 3 or more become a slider |
 | The animation on/off button | `data-animation-button` on the `<html>` tag in `index.html`: `show` or `hide` |
-| The domain | Every `https://abusayedrussell.com/` in `index.html`, `robots.txt` and `sitemap.xml` |
+| The domain | Every `https://abusayedrussell.com/` in `index.html`, `robots.txt` and `sitemap.xml`, and the button in `thanks.html` |
 
 After editing the CSS or JavaScript, raise the version number in `index.html` and `thanks.html` (for example `styles.css?v=43` to `?v=44`) so visitors get the new file.
 
@@ -103,9 +109,9 @@ Upload the project to any host that runs PHP. Because `send-mail-smtp.php` is no
 
 - **Website:** [abusayedrussell.com](https://abusayedrussell.com/)
 - **LinkedIn:** [abusayedrussell](https://www.linkedin.com/in/abusayedrussell/)
-- **WordPress.org:** [rsrussell](https://profiles.wordpress.org/rsrussell/)
+- **WordPress.org:** [abusayedrussell](https://profiles.wordpress.org/abusayedrussell/), [rsrussell](https://profiles.wordpress.org/rsrussell/)
 - **Products:** [webpies.com](https://webpies.com/)
 
 ## License
 
-© 2026 Md. Abu Sayed Russell. All rights reserved. The design, text, images and résumé may not be reused without permission. GSAP, Lenis and the fonts belong to their owners and keep their own licenses.
+© 2026 Md. Abu Sayed Russell. All rights reserved. The design, text, images and résumé may not be reused without permission. GSAP, Lenis, PDF.js and the fonts belong to their owners and keep their own licenses.

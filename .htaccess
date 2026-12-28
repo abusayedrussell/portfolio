@@ -1,0 +1,7 @@
+# Show the custom error pages, and keep the real error status.
+# Use paths here, not full URLs: a URL would turn the error into a redirect.
+ErrorDocument 400 /400.html
+ErrorDocument 401 /401.html
+ErrorDocument 403 /403.html
+ErrorDocument 404 /404.html
+ErrorDocument 500 /500.html

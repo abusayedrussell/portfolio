@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-function enquiry_email(string $name, string $email, string $type, string $message, string $subject): string {
+function enquiry_email(string $name, string $email, string $phone, string $whatsapp, string $type, string $message, string $subject): string {
     $e = fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
     $sans = "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;";
     $first = explode(' ', $name)[0];
@@ -26,6 +26,10 @@ function enquiry_email(string $name, string $email, string $type, string $messag
 
     $rows = $row('Name', $e($name))
         . $row('Email', '<a href="' . $e($mailto) . '" style="color:#b33a10;text-decoration:underline;">' . $e($email) . '</a>')
+        . $row('Phone', '<a href="tel:' . $e(preg_replace('/[^\d+]/', '', $phone)) . '" style="color:#b33a10;text-decoration:underline;">' . $e($phone) . '</a>')
+        . $row('WhatsApp', $whatsapp !== ''
+            ? '<a href="https://wa.me/' . $e(preg_replace('/\D/', '', $whatsapp)) . '" style="color:#b33a10;text-decoration:underline;">' . $e($whatsapp) . '</a>'
+            : 'Not given')
         . $row('Project type', $type !== '' ? $e($type) : 'Not given')
         . $row('Received', $when . ' <span style="font-weight:normal;color:#55675c;">(Dhaka)</span>', true);
 

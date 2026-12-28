@@ -1,0 +1,26 @@
+# Abu Sayed Russell
+
+> Md. Abu Sayed Russell is a full-stack WordPress, Laravel and Shopify developer based in Dinajpur, Bangladesh, with 9+ years of experience. He builds custom WordPress themes and plugins, customizes existing themes and plugins, and builds Laravel platforms and Shopify apps for businesses and agencies worldwide. Available for new projects.
+
+## Services
+- Custom WordPress theme development (ACF, Gutenberg blocks)
+- WordPress plugin development (WooCommerce, Elementor add-ons)
+- WordPress theme and plugin customization
+- WordPress speed optimization, bug fixes, migration, maintenance and support
+- Laravel and CodeIgniter applications
+- Shopify app development and Shopify theme customization
+
+## Facts
+- 40+ custom themes delivered; 7 plugins published on WordPress.org, including WebPies Mega Menu
+- Clients and employers include Kings Crest Global, Ranbir Application & Trading, DroitLab, DroitThemes, Getweb Inc., Hellosoft and Creative IT
+- M.Sc. and B.Sc. in Computer Science & Engineering, Dhaka International University
+- Works remotely with teams worldwide (GMT+6)
+
+## Links
+- [Portfolio](https://abusayedrussell.com/)
+- [Contact form](https://abusayedrussell.com/#contact)
+- [Résumé (PDF)](https://abusayedrussell.com/Abu_Sayed_Russell_Resume.pdf)
+- [LinkedIn](https://www.linkedin.com/in/abusayedrussell/)
+- [GitHub](https://github.com/abusayedrussell)
+- [WordPress.org profile](https://profiles.wordpress.org/rsrussell/)
+- [WordPress.org profile (WebPies plugins)](https://profiles.wordpress.org/abusayedrussell/)

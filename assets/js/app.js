@@ -93,6 +93,151 @@
     refresh();
   }));
 
+  /* ============ REFERENCES: SLIDER ============
+     Two quotes sit side by side; three or more become a slider: drag it with the mouse, swipe,
+     or use the buttons and arrow keys. A card that leaves sinks back while the next slides over it. */
+  const quotes = $('references');
+  const cards = all('figure', quotes);
+  if (cards.length > 2) {
+    quotes.classList.add('is-slider');
+    const track = document.createElement('div');
+    track.className = 'quotes-track';
+    track.tabIndex = 0;
+    track.dataset.cursor = 'Drag';
+    track.setAttribute('role', 'group');
+    track.setAttribute('aria-label', 'References, scroll sideways for more');
+    // the slide holds the place, so the card inside can move without upsetting the scroll snapping
+    const slides = cards.map((card, i) => {
+      const slide = document.createElement('div');
+      slide.className = 'quote-slide';
+      slide.style.zIndex = i; // each card passes over the one before it
+      slide.append(card);
+      return slide;
+    });
+    track.append(...slides);
+    const texts = cards.map((card) => card.querySelector('blockquote'));
+
+    const two = (n) => String(n).padStart(2, '0');
+    const arrow = (name) => `<button type="button" aria-label="${name} reference"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>`;
+    const nav = document.createElement('div');
+    nav.className = 'quotes-nav';
+    nav.innerHTML = `${arrow('Previous')}<b aria-hidden="true"><span></span></b><i aria-hidden="true"></i><b aria-hidden="true">${two(cards.length)}</b>${arrow('Next')}<p role="status"></p>`;
+    quotes.append(track, nav);
+    const [prev, now, line, , next, status] = nav.children;
+    const count = now.firstChild;
+
+    let step = 1;
+    let per = 1;
+    let width = 0;
+    let shownFirst = -1;
+    const limit = () => cards.length - per;
+    const clamp = (n) => Math.max(0, Math.min(limit(), n));
+
+    const update = () => {
+      if (track.clientWidth !== width) return; // being resized: measured again below, keeping the place
+      const at = track.scrollLeft / step;
+      const first = clamp(Math.round(at)) + 1;
+      const last = first + per - 1;
+      line.style.setProperty('--done', Math.min(1, (at + per) / cards.length));
+      if (!calm) cards.forEach((card, i) => {
+        const gone = Math.max(0, Math.min(1, at - i));         // 0 in place, 1 covered by the next card
+        const wait = Math.max(0, Math.min(1, i - per + 1 - at)); // 1 still out on the right
+        card.style.transform = gone ? `translateX(${gone * step}px) scale(${1 - gone * 0.12})` : '';
+        card.style.filter = gone ? `brightness(${1 - gone * 0.3})` : '';
+        card.style.visibility = gone === 1 ? 'hidden' : '';
+        texts[i].style.transform = wait ? `translateX(${wait * 90}px)` : '';
+      });
+      if (first === shownFirst) return;
+      const dir = first > shownFirst ? 1 : -1;
+      count.textContent = per > 1 ? `${two(first)}–${two(last)}` : two(first);
+      if (!calm && shownFirst > 0) count.animate([{ transform: `translateY(${dir * 100}%)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      shownFirst = first;
+      status.textContent = `Showing ${per > 1 ? `${first} to ${last}` : first} of ${cards.length}`;
+      // aria-disabled, not disabled: the button keeps keyboard focus at either end
+      prev.setAttribute('aria-disabled', String(first === 1));
+      next.setAttribute('aria-disabled', String(last === cards.length));
+    };
+
+    /* glide to a card; snapping is off meanwhile, or the browser would fight the movement */
+    let frame = 0;
+    let target = null;
+    const stop = () => { cancelAnimationFrame(frame); target = null; };
+    const glide = (index) => {
+      stop();
+      target = clamp(index);
+      const from = track.scrollLeft;
+      const to = target * step;
+      const time = calm ? 0 : 850;
+      let start = null;
+      track.style.scrollSnapType = 'none';
+      const tick = (t) => {
+        start ??= t;
+        const p = time ? Math.min(1, (t - start) / time) : 1;
+        track.scrollLeft = from + (to - from) * (1 - (1 - p) ** 4);
+        if (p < 1) { frame = requestAnimationFrame(tick); return; }
+        target = null;
+        track.style.scrollSnapType = '';
+      };
+      frame = requestAnimationFrame(tick);
+    };
+    const go = (dir) => glide((target ?? Math.round(track.scrollLeft / step)) + dir);
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    track.addEventListener('keydown', (e) => {
+      const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (dir) { e.preventDefault(); go(dir); }
+    });
+
+    /* drag with the mouse; touch and trackpads use the browser's own scrolling */
+    let drag = null;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button) return;
+      stop();
+      drag = { x: e.clientX, left: track.scrollLeft, from: Math.round(track.scrollLeft / step), lastX: e.clientX, lastT: e.timeStamp, speed: 0 };
+      track.style.scrollSnapType = 'none';
+      track.setPointerCapture(e.pointerId);
+      track.classList.add('is-dragging');
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const time = e.timeStamp - drag.lastT;
+      if (time > 0) drag.speed = drag.speed * 0.6 + ((drag.lastX - e.clientX) / time) * 0.4;
+      drag.lastX = e.clientX;
+      drag.lastT = e.timeStamp;
+      track.scrollLeft = drag.left + drag.x - e.clientX;
+    });
+    const drop = (e) => {
+      if (!drag) return;
+      const { from, speed, lastT } = drag;
+      drag = null;
+      track.classList.remove('is-dragging');
+      const flick = e.timeStamp - lastT < 80 ? speed : 0; // held still before letting go: no throw
+      let index = Math.round((track.scrollLeft + flick * 260) / step);
+      if (index === from && Math.abs(flick) > 0.35) index += Math.sign(flick);
+      glide(index);
+    };
+    track.addEventListener('pointerup', drop);
+    track.addEventListener('pointercancel', drop);
+    track.addEventListener('lostpointercapture', drop);
+    // a finger or trackpad takes over from a glide that is still running
+    const takeOver = () => { if (target !== null) { stop(); track.style.scrollSnapType = ''; } };
+    track.addEventListener('touchstart', takeOver, { passive: true });
+    track.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) takeOver(); }, { passive: true });
+
+    track.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(() => {
+      const index = shownFirst > 0 ? shownFirst - 1 : 0;
+      width = track.clientWidth;
+      step = slides[1].offsetLeft - slides[0].offsetLeft;
+      per = Math.round(width / step);
+      shownFirst = -1;
+      stop();
+      track.style.scrollSnapType = '';
+      track.scrollLeft = clamp(index) * step;
+      update();
+    }).observe(track);
+  }
+
   /* ============ ARCHIVE: FILTER + SHOW MORE ============ */
   const BATCH = 12;
   const chips = all('.archive-chip');
@@ -251,17 +396,20 @@
   tick();
 
   /* ============ CONTACT FORM ============
-     Checks each field as it is left, sends in the background, and shows send-mail.php's own
-     errors under the fields. Without JavaScript the form still posts the normal way. */
+     Checks each field as it is left, sends in the background, shows send-mail.php's own errors
+     under the fields, and opens the thank-you page when the message is sent. Without JavaScript the form still posts the normal way. */
   const form = $('contact-form');
   const note = $('form-note');
   const sendBtn = form.querySelector('[type="submit"]');
   const sendLabel = sendBtn.querySelector('span');
   const sendText = sendLabel.textContent;
   const FAILED = 'Your message could not be sent. Please try again, or contact me by email or WhatsApp.';
+  const isPhone = (v) => /^\+?[\d\s().-]+$/.test(v) && v.replace(/\D/g, '').length >= 7 && v.replace(/\D/g, '').length <= 15;
   const RULES = {
     name: (v) => (v ? '' : 'Please enter your name'),
     email: (v, el) => (!v ? 'Please enter your email address' : el.validity.valid && /\.[^.\s@]{2,}$/.test(v) ? '' : 'Please enter a valid email, like you@company.com'),
+    phone: (v) => (!v ? 'Please enter your phone number' : isPhone(v) ? '' : 'Please enter a valid phone number, like +880 1712-345678'),
+    whatsapp: (v) => (!v || isPhone(v) ? '' : 'Please enter a valid WhatsApp number, or leave it empty'),
     message: (v) => (v ? '' : 'Please add a few details about your project'),
   };
   const fields = Object.keys(RULES).map((name) => form.elements[name]);
@@ -286,6 +434,21 @@
     el.addEventListener('blur', () => { if (el.value.trim() || el.getAttribute('aria-invalid') === 'true') check(el); });
     el.addEventListener('input', () => { if (el.getAttribute('aria-invalid') === 'true') check(el); });
   });
+  /* bot check: the server hands out a signed token that must come back with the message,
+     at least 3 seconds after it was given. Bots that don't run JavaScript never get one. */
+  let token = null;
+  let tokenAt = 0;
+  const getToken = async () => {
+    if (token && Date.now() - tokenAt < 90 * 60 * 1000) return token;
+    const res = await fetch(form.action + '?token=1', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    const data = await res.json();
+    if (!res.ok || !data.token) throw new Error('no token');
+    token = data.token;
+    tokenAt = Date.now();
+    return token;
+  };
+  form.addEventListener('focusin', () => { if (location.protocol !== 'file:') getToken().catch(() => {}); }, { once: true });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (sendBtn.disabled) return;
@@ -299,11 +462,17 @@
     sendBtn.disabled = true;
     sendLabel.textContent = 'Sending…';
     try {
-      const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+      const body = new FormData(form);
+      body.set('form_token', await getToken());
+      const wait = 3200 - (Date.now() - tokenAt);
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body });
       const data = res.redirected ? { ok: res.ok } : await res.json().catch(() => null);
       if (res.ok && data && data.ok) {
+        token = null;
         form.reset();
         fields.forEach((el) => el.removeAttribute('aria-invalid'));
+        if (data.redirect) { location.assign(data.redirect); return; } // thanks.html, set in send-mail.php
         say("Thanks, your message is sent. I'll reply within 48 hours.", true);
         return;
       }
@@ -419,7 +588,7 @@
     });
   });
 
-  /* ---- intro screen, then the hero drops in ---- */
+  /* ---- intro screen: a deck of cards is dealt, then the hero drops in ---- */
   const root = document.documentElement;
   const hero = gsap.timeline({ paused: true, defaults: { ease: 'back.out(1.7)' } })
     .from(letters(document.querySelector('h1')), { yPercent: 70, rotate: () => gsap.utils.random(-28, 28), scale: 0.4, opacity: 0, duration: 0.8, stagger: 0.022 }, 0)
@@ -431,15 +600,34 @@
     .from('.hero-key .keycap', { y: 260, rotate: 40, duration: 1.1 }, 0.9)
     .from('.bar', { yPercent: -100, duration: 0.7, ease: 'power3.out', clearProps: 'all' }, 0.4);
   if (root.classList.contains('intro-on')) {
-    try { sessionStorage.setItem('intro', '1'); } catch (e) {}
-    const n = { v: 0 };
-    gsap.timeline()
-      .from('.loader-key', { scale: 0, rotate: -40, duration: 0.5, ease: 'back.out(2)' })
-      .to(n, { v: 100, duration: 1, ease: 'power2.inOut', onUpdate: () => { $('loader-count').textContent = `${Math.round(n.v)}%`; } }, 0.1)
-      .to('.loader-key .cap', { y: 22, duration: 0.13, yoyo: true, repeat: 1, ease: 'power2.out' })
-      .to('#loader', { yPercent: -100, duration: 0.7, ease: 'expo.inOut' })
-      .add(() => hero.play(), '-=0.35')
-      .add(() => root.classList.remove('intro-on'));
+    const loader = $('loader');
+    const deck = all('.deal', loader);
+    const place = (n) => ({ y: `${n * -2.8}%`, scale: 1 - n * 0.045 }); // n cards from the top of the deck
+    loader.style.animation = 'none'; // the CSS timer only clears the screen if this script never runs
+    if (lenis) lenis.stop();
+    gsap.set(deck, { zIndex: (i) => deck.length - i, transformOrigin: '50% 0' });
+    const DEAL = 1.35; // when the first card falls
+    const EACH = 0.27; // time between cards
+    const intro = gsap.timeline()
+      .set('.deck', { visibility: 'visible' })
+      .fromTo('.deck', { scale: 0.45, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.9, ease: 'expo.out' }, 0);
+    deck.forEach((card, i) => {
+      if (i) intro.to(card, { ...place(i), duration: 0.6, ease: 'back.out(1.6)' }, 0.4 + i * 0.05);
+      // the cards behind step forward each time the top one leaves
+      for (let n = i - 1; n >= 0; n--) intro.to(card, { ...place(n), duration: 0.3, ease: 'power2.out' }, DEAL + (i - 1 - n) * EACH + 0.06);
+      const side = i % 2 ? -1 : 1;
+      intro.to(card, { y: () => innerHeight, x: side * 90, rotate: side * 16, duration: 0.7, ease: 'power2.in', overwrite: 'auto' }, DEAL + i * EACH);
+    });
+    const open = DEAL + (deck.length - 1) * EACH + 0.25;
+    intro
+      .to('.loader p', { y: 24, opacity: 0, duration: 0.3, ease: 'power2.in' }, DEAL)
+      .fromTo(loader, { clipPath: 'inset(0% 0 0 0)' }, { clipPath: 'inset(100% 0 0 0)', duration: 0.9, ease: 'expo.inOut' }, open)
+      .add(() => hero.play(), open + 0.35)
+      .add(() => { root.classList.remove('intro-on'); if (lenis) lenis.start(); });
+    // in a hurry: a tap or a key fast-forwards
+    const skip = () => intro.timeScale(4);
+    loader.addEventListener('pointerdown', skip, { once: true });
+    addEventListener('keydown', skip, { once: true });
   } else hero.play();
 
   /* ---- the laptop rises over the hero: brackets pop out, then each line of code is typed ---- */
@@ -554,7 +742,9 @@
   gsap.fromTo('#finale', { clipPath: 'inset(0% 4% 0% 4% round 60px 60px 0px 0px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px 0px 0px 0px)', ease: 'none', scrollTrigger: { trigger: '#finale', start: 'top bottom', end: 'top 20%', scrub: true } });
   gsap.from('#wordmark span', { yPercent: 105, duration: 1, stagger: 0.06, ease: 'back.out(1.3)', scrollTrigger: { trigger: '.mark', start: 'top 88%' } });
   gsap.from('.mark-key', { yPercent: 110, rotate: 12, duration: 0.9, delay: 0.7, ease: 'back.out(1.5)', scrollTrigger: { trigger: '.mark', start: 'top 88%' } });
-  all('.quotes figure').forEach((f, i) => gsap.from(f, { y: 120, rotate: i ? 6 : -6, duration: 1.1, ease: 'back.out(1.3)', scrollTrigger: { trigger: f, start: 'top 94%' } }));
+  // the slider moves as one piece: its edges would cut off cards that fly in one by one
+  if (quotes.classList.contains('is-slider')) gsap.from('.quotes-track', { y: 90, opacity: 0, duration: 1, ease: 'power4.out', clearProps: 'all', scrollTrigger: { trigger: '.quotes-track', start: 'top 94%' } });
+  else all('.quotes figure').forEach((f, i) => gsap.from(f, { y: 120, rotate: i ? 6 : -6, duration: 1.1, ease: 'back.out(1.3)', scrollTrigger: { trigger: f, start: 'top 94%' } }));
   gsap.from('.faq details', { y: 50, opacity: 0, duration: 0.7, stagger: 0.07, ease: 'back.out(1.4)', clearProps: 'all', scrollTrigger: { trigger: '.faq', start: 'top 85%' } });
   gsap.from('.code-tab', { yPercent: 110, duration: 0.7, stagger: 0.1, ease: 'back.out(1.5)', clearProps: 'all', scrollTrigger: { trigger: '.folder', start: 'top 85%' } });
 
@@ -577,7 +767,7 @@
     all('.case-list li').forEach((el, i) => gsap.from(el, { x: 120 + i * 90, opacity: 0, ease: 'none', scrollTrigger: side('.case-list', 'left right', 'left 55%') }));
     all('[data-count]').forEach((el) => {
       const n = { v: 0 };
-      gsap.to(n, { v: Number(el.dataset.count), duration: 1.6, ease: 'power3.out', onUpdate: () => { el.textContent = Math.round(n.v); }, scrollTrigger: { trigger: '.case-results', containerAnimation: move, start: 'left 70%' } });
+      gsap.to(n, { v: 1, duration: 1.6, ease: 'power3.out', onUpdate: () => { el.textContent = Math.round(n.v * el.dataset.count); }, scrollTrigger: { trigger: '.case-results', containerAnimation: move, start: 'left 70%' } });
     });
 
     return () => {
@@ -606,6 +796,7 @@
       if (host === label) return;
       label = host;
       if (host) cursor.textContent = host.dataset.cursor;
+      if (host) cursor.classList.toggle('is-ink', host.matches('.quotes-track')); // the cards are lime too
       gsap.to(cursor, { scale: host ? 1 : 0, duration: 0.4, ease: 'power3.out', overwrite: 'auto' });
     };
     let at = null;
@@ -644,6 +835,28 @@
       });
       card.addEventListener('mouseleave', (e) => { enter(e); gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.8, ease: 'power3.out', overwrite: 'auto' }); });
     });
+
+    /* hire card follows the mouse across the hero, pulls harder the closer the mouse gets, and lifts like a key on hover */
+    const hire = document.querySelector('.hire');
+    const heroArea = hire && hire.closest('section');
+    if (heroArea) {
+      const clamp = gsap.utils.clamp;
+      let pressed = false;
+      const follow = (e) => {
+        if (gsap.isTweening(hire) && !hire.dataset.ready) return; // let the intro drop-in finish first
+        hire.dataset.ready = '1';
+        const r = hire.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const k = 0.05 + 0.25 * Math.max(0, 1 - Math.hypot(dx, dy) / 360);
+        const lift = hire.matches(':hover') && !pressed ? 5 : 0;
+        gsap.to(hire, { x: clamp(-48, 48, dx * k), y: clamp(-32, 32, dy * k) - lift, rotation: clamp(-3, 3, dx * 0.01), duration: pressed ? 0.12 : 0.7, ease: 'power3.out', overwrite: 'auto' });
+      };
+      heroArea.addEventListener('pointermove', follow);
+      hire.addEventListener('pointerdown', (e) => { pressed = true; follow(e); });
+      addEventListener('pointerup', (e) => { if (pressed) { pressed = false; follow(e); } });
+      heroArea.addEventListener('pointerleave', () => { if (hire.dataset.ready) gsap.to(hire, { x: 0, y: 0, rotation: 0, duration: 1.1, ease: 'elastic.out(1, 0.5)', overwrite: 'auto' }); });
+    }
 
     all('a.btn').forEach((b) => {
       b.addEventListener('mousemove', (e) => {

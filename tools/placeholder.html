@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<!-- Placeholder cover maker for upcoming projects. A private tool: not linked from the site and hidden from search engines.
+     Open http://portfolio.test/tools/placeholder.html, fill in the project, and download the covers into assets/work/covers/ -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+<meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet" />
+<title>Placeholder cover maker — Abu Sayed Russell</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2" />
+<link rel="stylesheet" href="../assets/fonts/fonts.css" />
+<style>
+  :root { --ink: #0a2216; --ink-2: #3c5045; --cream: #f8f1dc; --card: #fffaea; --deep: #032b1a; --orange: #ea5a2c; --yellow: #fbd72b; --lime: #b4f22e; --head: 'Fira Sans Condensed', 'Arial Narrow', sans-serif; --sans: 'Urbanist', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--deep) url('../assets/texture/paper-green.webp') 0 0 / 900px; color: var(--cream); font: 500 16px/1.5 var(--sans); }
+  .app { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 32px; max-width: 1440px; margin: 0 auto; padding: 32px; }
+  h1 { margin: 0 0 4px; font: 800 44px/0.95 var(--head); text-transform: uppercase; letter-spacing: -0.02em; }
+  .lead { margin: 0 0 24px; color: rgba(248, 241, 220, 0.75); }
+  form { display: grid; gap: 16px; padding: 24px; border-radius: 10px; background: var(--cream); color: var(--ink); align-self: start; }
+  label { display: block; margin-bottom: 6px; font-weight: 700; }
+  label small { font-weight: 500; color: var(--ink-2); }
+  input { width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
+  input:focus, button:focus-visible { outline: 0; box-shadow: 0 0 0 4px var(--lime); }
+  fieldset { margin: 0; padding: 0; border: 0; }
+  legend { margin-bottom: 6px; font-weight: 700; }
+  .themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .themes label { margin: 0; cursor: pointer; }
+  .themes input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .themes span { display: grid; place-items: center; height: 44px; border: 2px solid var(--ink); border-radius: 8px; font-size: 14px; font-weight: 700; }
+  .themes input:checked + span { box-shadow: 0 0 0 3px var(--cream), 0 0 0 6px var(--ink); }
+  .themes input:focus-visible + span { box-shadow: 0 0 0 3px var(--cream), 0 0 0 6px var(--orange); }
+  .t-custom { background: conic-gradient(var(--orange), var(--yellow), var(--lime), #5b8cff, #ff7ab6, var(--orange)); color: var(--ink); }
+  .themes { grid-template-columns: repeat(5, 1fr); }
+  .custom[hidden] { display: none; }
+  .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .swatches label { display: grid; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .swatches input { width: 100%; height: 48px; min-height: 0; padding: 4px; cursor: pointer; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .presets button { width: 34px; height: 34px; padding: 0; border: 2px solid var(--ink); border-radius: 8px; cursor: pointer; }
+  .check { display: flex; align-items: center; gap: 10px; margin: 0; cursor: pointer; }
+  .check input { width: 20px; height: 20px; min-height: 0; accent-color: var(--ink); }
+  .t-green { background: var(--deep); color: var(--cream); } .t-cream { background: var(--cream); } .t-orange { background: var(--orange); color: var(--cream); } .t-lime { background: var(--lime); }
+  .stage { display: grid; gap: 16px; align-content: start; min-width: 0; }
+  .sizes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sizes button, .actions button { min-height: 44px; padding: 0 16px; border: 2px solid var(--cream); border-radius: 8px; background: transparent; color: var(--cream); font: 600 15px var(--sans); cursor: pointer; }
+  .sizes button[aria-pressed="true"] { background: var(--cream); color: var(--ink); }
+  .sizes button small { font-family: var(--mono); font-size: 12px; opacity: 0.7; }
+  .preview { display: grid; place-items: center; min-height: 420px; padding: 24px; border-radius: 10px; background: rgba(0, 0, 0, 0.25); }
+  canvas { display: block; max-width: 100%; max-height: 70vh; height: auto; border-radius: 6px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .actions .main { border-color: var(--lime); background: var(--lime); color: var(--ink); }
+  .actions button:disabled { opacity: 0.6; cursor: progress; }
+  .actions button:hover { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+  .note { margin: 0; color: rgba(248, 241, 220, 0.75); font-size: 15px; }
+  .note code { font-family: var(--mono); font-size: 13px; color: var(--lime); }
+  /* typography panel */
+  .type { display: grid; gap: 12px; padding-top: 14px; border-top: 2px dashed rgba(10, 34, 22, 0.2); }
+  .type-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .type-tabs button { min-height: 36px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 700 13px var(--sans); cursor: pointer; }
+  .type-tabs button[aria-selected="true"] { background: var(--ink); color: var(--cream); }
+  .type-tabs button.changed::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--orange); vertical-align: middle; }
+  .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .type-grid .full { grid-column: 1 / -1; }
+  .type-grid label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 13px; }
+  .type-grid output { font: 500 12px var(--mono); color: var(--ink-2); }
+  .type select { width: 100%; min-height: 42px; padding: 6px 10px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); color: var(--ink); font: 600 14px var(--sans); }
+  .type select:focus { outline: 0; box-shadow: 0 0 0 4px var(--lime); }
+  .type input[type=range] { min-height: 0; height: 22px; padding: 0; border: 0; background: none; accent-color: var(--ink); cursor: pointer; }
+  .type-grid label.check { justify-content: flex-start; align-items: center; margin: 0; font-size: 14px; }
+  .type .colour-row { justify-content: space-between; }
+  .type .colour-row { display: flex; align-items: center; gap: 10px; }
+  .type .colour-row input[type=color] { width: 48px; height: 34px; min-height: 0; padding: 2px; cursor: pointer; }
+  .type .colour-row input[type=color]:disabled { opacity: 0.35; cursor: not-allowed; }
+  .type-sample { padding: 10px 12px; border-radius: 8px; background: var(--card); border: 2px solid rgba(10, 34, 22, 0.15); font-size: 22px; line-height: 1.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .type-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .type-actions button { min-height: 34px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 8px; background: transparent; color: var(--ink); font: 600 13px var(--sans); cursor: pointer; }
+  .type-actions button:hover { background: var(--ink); color: var(--cream); }
+  html.lenis, html.lenis body { height: auto; scroll-behavior: auto; }
+  @media (min-width: 901px) { .stage { position: sticky; top: 24px; align-self: start; } }
+  @media (max-width: 900px) { .app { grid-template-columns: 1fr; padding: 20px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div>
+    <h1>Upcoming project cover</h1>
+    <p class="lead">Make placeholder images for a project that isn't live yet, in the site's style.</p>
+    <form id="form" autocomplete="off">
+      <div><label for="name">Project name</label><input id="name" name="name" value="Northwind Studio" maxlength="60" /></div>
+      <div><label for="tagline">What it is</label><input id="tagline" name="tagline" value="Custom WordPress theme for a design agency" maxlength="90" /></div>
+      <div><label for="tags">Technology <small>(comma separated)</small></label><input id="tags" name="tags" value="WordPress, WooCommerce, ACF" maxlength="90" /></div>
+      <div><label for="badge">Badge</label><input id="badge" name="badge" value="Coming soon" maxlength="24" /></div>
+      <div><label for="launch">Launch <small>(optional)</small></label><input id="launch" name="launch" value="Launching early 2027" maxlength="40" /></div>
+      <div><label for="domain">Website address <small>(optional)</small></label><input id="domain" name="domain" placeholder="northwind.studio" maxlength="40" /></div>
+      <fieldset>
+        <legend>Colour</legend>
+        <div class="themes">
+          <label><input type="radio" name="theme" value="green" checked /><span class="t-green">Green</span></label>
+          <label><input type="radio" name="theme" value="cream" /><span class="t-cream">Cream</span></label>
+          <label><input type="radio" name="theme" value="orange" /><span class="t-orange">Orange</span></label>
+          <label><input type="radio" name="theme" value="lime" /><span class="t-lime">Lime</span></label>
+          <label><input type="radio" name="theme" value="custom" /><span class="t-custom">Custom</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="custom" id="custom" hidden>
+        <legend>Custom colours</legend>
+        <div class="swatches">
+          <label><input type="color" name="c_bg" value="#1d1a4f" /><span>Background</span></label>
+          <label><input type="color" name="c_text" value="#f8f1dc" /><span>Text</span></label>
+          <label><input type="color" name="c_accent" value="#ff7ab6" /><span>Accent</span></label>
+        </div>
+        <div class="presets" id="presets" aria-label="Colour ideas"></div>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="grain" checked /> Paper grain</label>
+      <fieldset class="type" id="type">
+        <legend>Typography</legend>
+        <div class="type-tabs" id="type-tabs" role="tablist" aria-label="Text to style"></div>
+        <div class="type-sample" id="type-sample" aria-hidden="true">Aa</div>
+        <div class="type-grid" role="tabpanel" id="type-panel">
+          <div class="full"><label for="ty-font">Font</label><select id="ty-font" data-k="font"></select></div>
+          <div><label for="ty-weight">Weight</label><select id="ty-weight" data-k="weight"></select></div>
+          <div><label for="ty-case">Letter case</label>
+            <select id="ty-case" data-k="case"><option value="none">As typed</option><option value="upper">UPPERCASE</option><option value="lower">lowercase</option><option value="title">Title Case</option></select></div>
+          <div class="full"><label for="ty-size">Size <output id="o-size"></output></label><input type="range" id="ty-size" data-k="size" min="50" max="160" step="5" /></div>
+          <div><label for="ty-ls">Letter spacing <output id="o-ls"></output></label><input type="range" id="ty-ls" data-k="ls" min="-8" max="30" step="1" /></div>
+          <div id="lh-wrap"><label for="ty-lh">Line height <output id="o-lh"></output></label><input type="range" id="ty-lh" data-k="lh" min="0.7" max="1.8" step="0.02" /></div>
+          <label class="check"><input type="checkbox" id="ty-italic" data-k="italic" /> Italic</label>
+          <div class="colour-row full"><label class="check"><input type="checkbox" id="ty-own" data-k="own" /> Own colour</label><input type="color" id="ty-colour" data-k="colour" aria-label="Text colour" /></div>
+        </div>
+        <div class="type-actions">
+          <button type="button" id="ty-all">Use this font for all text</button>
+          <button type="button" id="ty-reset">Reset this text</button>
+          <button type="button" id="ty-reset-all">Reset all</button>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+
+  <div class="stage">
+    <div class="sizes" id="sizes" role="group" aria-label="Image size"></div>
+    <div class="preview"><canvas id="canvas" role="img" aria-label="Cover preview"></canvas></div>
+    <div class="actions">
+      <button type="button" class="main" id="dl-all">Download all 4 sizes (.zip)</button>
+      <button type="button" id="dl-one">Download this size</button>
+    </div>
+    <p class="note" id="files"></p>
+  </div>
+</div>
+
+<script src="../assets/vendor/lenis.min.js"></script>
+<script src="../assets/js/smooth.js"></script>
+<script>
+(() => {
+  // The four cover sizes the site uses, named like the existing files in assets/work/covers/
+  const SIZES = [
+    { key: 'card', label: 'Work card', w: 1200, h: 1270, suffix: '-card' },
+    { key: 'square', label: 'Gallery', w: 1200, h: 1200, suffix: '-square' },
+    { key: 'preview', label: 'Hover preview', w: 1200, h: 900, suffix: '' },
+    { key: 'wide', label: 'Case study', w: 2000, h: 1080, suffix: '-wide' },
+  ];
+  const C = { ink: '#0a2216', cream: '#f8f1dc', card: '#fffaea', deep: '#032b1a', orange: '#ea5a2c', orangeDark: '#ad3c14', yellow: '#fbd72b', lime: '#b4f22e' };
+  const THEMES = {
+    green: { bg: C.deep, text: C.cream, soft: 'rgba(248,241,220,0.75)', badge: C.lime, glow: 'rgba(139,191,23,0.30)' },
+    cream: { bg: C.cream, text: C.ink, soft: 'rgba(10,34,22,0.72)', badge: C.orange, glow: 'rgba(234,90,44,0.16)' },
+    orange: { bg: C.orange, text: C.cream, soft: 'rgba(248,241,220,0.85)', badge: C.yellow, glow: 'rgba(251,215,43,0.30)' },
+    lime: { bg: C.lime, text: C.ink, soft: 'rgba(10,34,22,0.75)', badge: C.ink, glow: 'rgba(255,255,255,0.35)' },
+  };
+  const CHIPS = [C.yellow, C.orange, C.cream, C.lime];
+
+  const $ = (id) => document.getElementById(id);
+  const form = $('form');
+  const canvas = $('canvas');
+  let current = SIZES[0];
+
+  // Paper grain made here in code, not loaded from an image file. A loaded image can make the
+  // browser refuse to export the picture ("The operation is insecure"), mainly when this page is opened as a file.
+  const grain = (() => {
+    const g = document.createElement('canvas');
+    g.width = g.height = 256;
+    const x = g.getContext('2d');
+    const px = x.createImageData(256, 256);
+    for (let i = 0; i < px.data.length; i += 4) {
+      const v = Math.random() < 0.5 ? 0 : 255;
+      px.data[i] = px.data[i + 1] = px.data[i + 2] = v;
+      px.data[i + 3] = Math.random() * 22;
+    }
+    x.putImageData(px, 0, 0);
+    return g;
+  })();
+
+  // colour helpers for custom colours
+  const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const alpha = (hex, a) => `rgba(${rgb(hex).join(',')},${a})`;
+  const light = (hex) => { const [r, g, b] = rgb(hex).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const readable = (hex) => (light(hex) > 0.4 ? C.ink : C.cream);
+  const themeFor = (d) => {
+    if (d.theme !== 'custom') return THEMES[d.theme] || THEMES.green;
+    return { bg: d.c_bg, text: d.c_text, soft: alpha(d.c_text, 0.78), badge: d.c_accent, glow: alpha(d.c_accent, 0.28), custom: true };
+  };
+
+  const webp = (() => { const c = document.createElement('canvas'); c.width = c.height = 1; return c.toDataURL('image/webp').startsWith('data:image/webp'); })();
+  const ext = webp ? 'webp' : 'png';
+
+  const ready = Promise.all([
+    document.fonts.load("800 100px 'Fira Sans Condensed'"),
+    document.fonts.load("600 30px 'Urbanist'"),
+    document.fonts.load("500 30px 'Urbanist'"),
+    document.fonts.load("500 24px 'JetBrains Mono'"),
+    // every face the typography panel offers
+    ...['300', '400', '500', '600', '700'].map((w) => document.fonts.load(`${w} 30px 'Geist'`)),
+    document.fonts.load("400 30px 'Urbanist'"), document.fonts.load("700 30px 'Urbanist'"),
+    document.fonts.load("400 30px 'Instrument Serif'"), document.fonts.load("italic 400 30px 'Instrument Serif'"),
+    document.fonts.load("400 24px 'JetBrains Mono'"),
+  ].map((p) => p.catch(() => {})));
+
+  // ---- typography: font, weight, size, spacing, line height, case, italic and colour for each text on the cover
+  const FONTS = {
+    'Fira Sans Condensed': { label: 'Fira Sans Condensed (headline)', stack: "'Fira Sans Condensed', 'Arial Narrow', sans-serif", weights: [800] },
+    'Urbanist': { label: 'Urbanist', stack: "'Urbanist', system-ui, sans-serif", weights: [400, 500, 600, 700] },
+    'Geist': { label: 'Geist', stack: "'Geist', system-ui, sans-serif", weights: [300, 400, 500, 600, 700] },
+    'Instrument Serif': { label: 'Instrument Serif', stack: "'Instrument Serif', Georgia, serif", weights: [400] },
+    'JetBrains Mono': { label: 'JetBrains Mono', stack: "'JetBrains Mono', ui-monospace, monospace", weights: [400, 500] },
+    'Georgia': { label: 'Georgia (system serif)', stack: 'Georgia, serif', weights: [400, 700] },
+    'Helvetica': { label: 'Helvetica / Arial (system)', stack: 'Helvetica, Arial, sans-serif', weights: [400, 700] },
+  };
+  const WEIGHT_NAMES = { 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold', 800: 'Extra bold' };
+  const TEXTS = {
+    name: { label: 'Project name', lines: true, def: { font: 'Fira Sans Condensed', weight: 800, size: 100, ls: 0, lh: 0.88, case: 'upper', italic: false, own: false, colour: '#f8f1dc' } },
+    tagline: { label: 'What it is', lines: true, def: { font: 'Urbanist', weight: 500, size: 100, ls: 0, lh: 1.32, case: 'none', italic: false, own: false, colour: '#f8f1dc' } },
+    badge: { label: 'Badge', def: { font: 'Urbanist', weight: 700, size: 100, ls: 0, lh: 1, case: 'upper', italic: false, own: false, colour: '#0a2216' } },
+    launch: { label: 'Launch', def: { font: 'JetBrains Mono', weight: 500, size: 100, ls: 0, lh: 1, case: 'none', italic: false, own: false, colour: '#f8f1dc' } },
+    tags: { label: 'Technology', def: { font: 'Urbanist', weight: 600, size: 100, ls: 0, lh: 1, case: 'none', italic: false, own: false, colour: '#0a2216' } },
+    sign: { label: 'Site address', def: { font: 'JetBrains Mono', weight: 500, size: 100, ls: 0, lh: 1, case: 'none', italic: false, own: false, colour: '#f8f1dc' } },
+  };
+  const TYPE = {};
+  let savedType = {};
+  try { savedType = JSON.parse(localStorage.getItem('cover-type') || '{}'); } catch (e) {}
+  Object.keys(TEXTS).forEach((k) => { TYPE[k] = { ...TEXTS[k].def, ...(savedType[k] || {}) }; if (!FONTS[TYPE[k].font]) TYPE[k].font = TEXTS[k].def.font; });
+  const saveType = () => { try { localStorage.setItem('cover-type', JSON.stringify(TYPE)); } catch (e) {} };
+
+  const nearestWeight = (font, w) => FONTS[font].weights.reduce((a, b) => (Math.abs(b - w) < Math.abs(a - w) ? b : a));
+  const applyCase = (text, c) => c === 'upper' ? text.toUpperCase() : c === 'lower' ? text.toLowerCase()
+    : c === 'title' ? text.toLowerCase().replace(/(^|[\s\-/(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : text;
+  const cssFont = (k, px) => { const t = TYPE[k]; return `${t.italic ? 'italic ' : ''}${nearestWeight(t.font, t.weight)} ${px}px ${FONTS[t.font].stack}`; };
+
+  // letter spacing: the canvas does it natively where it can, otherwise letter by letter
+  const NATIVE_LS = 'letterSpacing' in CanvasRenderingContext2D.prototype;
+  let curLS = 0;
+  const setType = (ctx, k, px) => {
+    ctx.font = cssFont(k, px);
+    curLS = (TYPE[k].ls / 100) * px;
+    if (NATIVE_LS) ctx.letterSpacing = `${curLS}px`;
+  };
+  const tw = (ctx, text) => {
+    const w = ctx.measureText(text).width;
+    return NATIVE_LS ? w - (text ? curLS : 0) : w + curLS * Math.max(0, [...text].length - 1);
+  };
+  const tx = (ctx, text, x, y) => {
+    if (NATIVE_LS || !curLS) { ctx.fillText(text, x, y); return; }
+    const align = ctx.textAlign; ctx.textAlign = 'left';
+    [...text].forEach((ch) => { ctx.fillText(ch, x, y); x += ctx.measureText(ch).width + curLS; });
+    ctx.textAlign = align;
+  };
+  const clearLS = (ctx) => { curLS = 0; if (NATIVE_LS) ctx.letterSpacing = '0px'; };
+  const colourOf = (k, fallback) => (TYPE[k].own ? TYPE[k].colour : fallback);
+
+  const values = () => {
+    const d = Object.fromEntries(new FormData(form));
+    d.tags = (d.tags || '').split(',').map((t) => t.trim()).filter(Boolean).slice(0, 4);
+    d.name = d.name.trim() || 'Untitled project';
+    return d;
+  };
+  const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-') || 'project';
+
+  const rr = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+  const wrap = (ctx, text, max) => {
+    const lines = [];
+    let line = '';
+    text.split(/\s+/).forEach((word) => {
+      const test = line ? line + ' ' + word : word;
+      if (tw(ctx, test) > max && line) { lines.push(line); line = word; } else line = test;
+    });
+    if (line) lines.push(line);
+    return lines;
+  };
+
+  // the site's keycap logo, drawn from the same shapes as the SVG
+  const keycap = (ctx, x, y, size) => {
+    const k = size / 220;
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+    ctx.fillStyle = C.orangeDark; rr(ctx, 10, 34, 200, 180, 50); ctx.fill();
+    ctx.fillStyle = C.orange; rr(ctx, 10, 6, 200, 180, 50); ctx.fill();
+    ctx.lineWidth = 20; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = C.cream; ctx.stroke(new Path2D('M76 62 40 96l36 34M144 62l36 34-36 34'));
+    ctx.strokeStyle = C.yellow; ctx.stroke(new Path2D('M122 52 98 140'));
+    ctx.restore();
+  };
+
+  // a browser window with an unfinished page inside, so it reads as "being built"
+  const browser = (ctx, x, y, w, h, s, t, d) => {
+    ctx.save();
+    ctx.translate(x + w / 2, y + h / 2); ctx.rotate(-0.045); ctx.translate(-w / 2, -h / 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)'; rr(ctx, 14 * s, 22 * s, w, h, 26 * s); ctx.fill();
+    ctx.fillStyle = C.card; ctx.strokeStyle = C.ink; ctx.lineWidth = 4 * s;
+    rr(ctx, 0, 0, w, h, 26 * s); ctx.fill(); ctx.stroke();
+    const bar = 64 * s;
+    ctx.beginPath(); ctx.moveTo(0, bar); ctx.lineTo(w, bar); ctx.stroke();
+    [C.orange, C.yellow, C.lime].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(34 * s + i * 30 * s, bar / 2, 9 * s, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2.5 * s; ctx.stroke(); });
+    ctx.fillStyle = '#efe6c9'; rr(ctx, 140 * s, 16 * s, Math.min(w - 170 * s, 520 * s), 32 * s, 16 * s); ctx.fill();
+    clearLS(ctx); ctx.fillStyle = 'rgba(10,34,22,0.6)'; ctx.font = `500 ${17 * s}px 'JetBrains Mono'`; ctx.textBaseline = 'middle';
+    ctx.fillText(d.domain ? d.domain.replace(/^https?:\/\//, '') : 'in development…', 160 * s, 32 * s);
+
+    const pad = 36 * s;
+    const inner = w - pad * 2;
+    let cy = bar + pad;
+    ctx.fillStyle = 'rgba(10,34,22,0.13)';
+    [0.42, 0.62, 0.3].forEach((f, i) => { rr(ctx, pad, cy, inner * f, (i === 0 ? 20 : 34) * s, 10 * s); ctx.fill(); cy += (i === 0 ? 40 : 50) * s; });
+    // image area with "under construction" stripes
+    const ih = Math.max(60 * s, h - cy - pad);
+    ctx.save(); rr(ctx, pad, cy, inner, ih, 16 * s); ctx.clip();
+    ctx.fillStyle = '#efe6c9'; ctx.fillRect(pad, cy, inner, ih);
+    ctx.strokeStyle = t.badge === C.ink ? C.lime : t.badge; ctx.globalAlpha = 0.45; ctx.lineWidth = 26 * s;
+    for (let sx = pad - ih; sx < pad + inner + ih; sx += 70 * s) { ctx.beginPath(); ctx.moveTo(sx, cy + ih); ctx.lineTo(sx + ih, cy); ctx.stroke(); }
+    ctx.restore();
+    ctx.restore();
+  };
+
+  const draw = (cv, size) => {
+    const { w: W, h: H } = size;
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const d = values();
+    const t = themeFor(d);
+    const wide = W / H > 1.4;
+    const s = wide ? H / 820 : Math.min(W / 1200, H / 1000);
+    const m = 72 * s;
+
+    // background, paper texture, soft light in a corner
+    ctx.fillStyle = t.bg; ctx.fillRect(0, 0, W, H);
+    if (d.grain) { ctx.save(); ctx.scale(1.5 * s, 1.5 * s); ctx.fillStyle = ctx.createPattern(grain, 'repeat'); ctx.fillRect(0, 0, W / (1.5 * s), H / (1.5 * s)); ctx.restore(); }
+    const g = ctx.createRadialGradient(W * 0.95, 0, 0, W * 0.95, 0, Math.max(W, H) * 0.75);
+    g.addColorStop(0, t.glow); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // browser window: bottom right, running off the edge
+    if (wide) browser(ctx, W * 0.56, H * 0.16, W * 0.5, H * 0.95, s * 0.8, t, d);
+    else browser(ctx, W * 0.36, H * (H / W > 1 ? 0.52 : 0.6), W * 0.72, H * 0.5, s, t, d);
+
+    // badge and launch date
+    ctx.textBaseline = 'middle';
+    const bfs = 24 * s * TYPE.badge.size / 100;
+    setType(ctx, 'badge', bfs);
+    const badge = applyCase(d.badge || 'Coming soon', TYPE.badge.case);
+    const bw = tw(ctx, badge) + 76 * s;
+    const bh = bfs + 28 * s;
+    ctx.fillStyle = t.badge; rr(ctx, m, m, bw, bh, bh / 2); ctx.fill();
+    const onBadge = t.custom ? readable(t.badge) : t.badge === C.ink ? C.lime : C.ink;
+    ctx.fillStyle = onBadge; ctx.beginPath(); ctx.arc(m + 28 * s, m + bh / 2, 7 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = colourOf('badge', onBadge); tx(ctx, badge, m + 48 * s, m + bh / 2 + 1 * s);
+    if (d.launch) { ctx.fillStyle = colourOf('launch', t.soft); setType(ctx, 'launch', 22 * s * TYPE.launch.size / 100); tx(ctx, applyCase(d.launch, TYPE.launch.case), m + bw + 22 * s, m + bh / 2); }
+
+    // project name, as big as fits in three lines
+    const maxW = wide ? W * 0.46 : W - m * 2;
+    const N = TYPE.name;
+    let fs = (wide ? 170 : 150) * s * N.size / 100;
+    let lines;
+    const nameText = applyCase(d.name, N.case);
+    for (;;) {
+      setType(ctx, 'name', fs);
+      lines = wrap(ctx, nameText, maxW);
+      if ((lines.length <= 3 && lines.every((l) => tw(ctx, l) <= maxW)) || fs < 30 * s) break;
+      fs -= 4 * s;
+    }
+    ctx.fillStyle = colourOf('name', t.text); ctx.textBaseline = 'alphabetic';
+    let y = m + bh + 40 * s + fs * 0.82;
+    lines.forEach((l) => { tx(ctx, l, m - fs * 0.03, y); y += fs * N.lh; });
+    y += 14 * s - fs * N.lh + 34 * s;
+
+    // what it is
+    if (d.tagline) {
+      const tfs = 32 * s * TYPE.tagline.size / 100;
+      setType(ctx, 'tagline', tfs); ctx.fillStyle = colourOf('tagline', t.soft);
+      wrap(ctx, applyCase(d.tagline, TYPE.tagline.case), wide ? W * 0.44 : Math.min(maxW, 820 * s)).slice(0, 2).forEach((l) => { y += tfs * (TYPE.tagline.lh - 1); tx(ctx, l, m, y); y += tfs; });
+      y += 22 * s;
+    }
+
+    // technology chips
+    const cfs = 24 * s * TYPE.tags.size / 100;
+    setType(ctx, 'tags', cfs); ctx.textBaseline = 'middle';
+    let cx = m;
+    const ch = cfs + 26 * s;
+    d.tags.map((tag) => applyCase(tag, TYPE.tags.case)).forEach((tag, i) => {
+      const cw = tw(ctx, tag) + 44 * s;
+      if (cx + cw > m + maxW) return;
+      let c = CHIPS[i % CHIPS.length];
+      if (c === t.bg) c = CHIPS[(i + 1) % CHIPS.length];
+      ctx.fillStyle = c; rr(ctx, cx, y, cw, ch, [i ? ch / 2 : 4 * s, ch / 2, ch / 2, ch / 2]); ctx.fill();
+      ctx.fillStyle = colourOf('tags', c === C.orange ? C.cream : C.ink); tx(ctx, tag, cx + 22 * s, y + ch / 2 + 1 * s);
+      cx += cw + 12 * s;
+    });
+
+    // signature: keycap and site address, bottom left
+    const ks = 64 * s;
+    keycap(ctx, m, H - m - ks, ks);
+    ctx.fillStyle = colourOf('sign', t.text); setType(ctx, 'sign', 22 * s * TYPE.sign.size / 100);
+    tx(ctx, applyCase('abusayedrussell.com', TYPE.sign.case), m + ks + 18 * s, H - m - ks / 2 + 2 * s);
+    clearLS(ctx);
+  };
+
+  const render = () => draw(canvas, current);
+
+  const filename = (size, type) => `${slug(values().name)}${size.suffix}.${type === 'image/webp' ? 'webp' : 'png'}`;
+  // draws one size and turns it into an image file
+  const render2blob = (size) => new Promise((done, fail) => {
+    const cv = document.createElement('canvas');
+    draw(cv, size);
+    try {
+      cv.toBlob((blob) => (blob ? done(blob) : fail(new Error('The browser could not make the image.'))), webp ? 'image/webp' : 'image/png', 0.9);
+    } catch (err) { fail(err); }
+  });
+  const save = (blob, name) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  // A small ZIP maker: files are stored as they are (images are already compressed), so no library is needed.
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (bytes) => { let c = 0xffffffff; for (let i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const zip = async (files) => {
+    const enc = new TextEncoder();
+    const now = new Date();
+    const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+    for (const f of files) {
+      const data = new Uint8Array(await f.blob.arrayBuffer());
+      const name = enc.encode(f.name);
+      const crc = crc32(data);
+      const head = new DataView(new ArrayBuffer(30));
+      [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, time, 2], [12, date, 2], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, name.length, 2], [28, 0, 2]]
+        .forEach(([at, v, n]) => (n === 4 ? head.setUint32(at, v, true) : head.setUint16(at, v, true)));
+      const dir = new DataView(new ArrayBuffer(46));
+      [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, time, 2], [14, date, 2], [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, offset, 4]]
+        .forEach(([at, v, n]) => (n === 4 ? dir.setUint32(at, v, true) : dir.setUint16(at, v, true)));
+      parts.push(head, name, data);
+      central.push(dir, name);
+      offset += 30 + name.length + data.length;
+    }
+    const size = central.reduce((n, p) => n + p.byteLength, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, offset, 4], [20, 0, 2]]
+      .forEach(([at, v, n]) => (n === 4 ? end.setUint32(at, v, true) : end.setUint16(at, v, true)));
+    return new Blob([...parts, ...central, end], { type: 'application/zip' });
+  };
+
+  const makeZip = async () => {
+    const files = [];
+    for (const z of SIZES) { const blob = await render2blob(z); files.push({ name: filename(z, blob.type), blob }); }
+    return zip(files);
+  };
+
+  const busy = (b, on, text) => { b.disabled = on; if (text) b.textContent = text; };
+  const run = async (button, job) => {
+    const label = button.textContent;
+    busy(button, true, 'Preparing…');
+    try { await job(); }
+    catch (err) { $('files').textContent = 'Download failed: ' + err.message + ' Try opening the page at http://portfolio.test/tools/placeholder.html.'; }
+    finally { busy(button, false, label); }
+  };
+
+  const showFiles = () => {
+    const n = slug(values().name);
+    $('files').innerHTML = `ZIP: <code>${n}-covers.zip</code> with ` + SIZES.map((z) => `<code>${n}${z.suffix}.${ext}</code>`).join(', ') +
+      '. Put them in <code>assets/work/covers/</code>, the same place as the other project images.' + (webp ? '' : ' This browser saves PNG; use Chrome or Firefox for smaller WebP files.');
+  };
+
+  // size buttons
+  SIZES.forEach((z) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = `${z.label} <small>${z.w}×${z.h}</small>`;
+    b.setAttribute('aria-pressed', String(z === current));
+    b.addEventListener('click', () => {
+      current = z;
+      [...$('sizes').children].forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      render();
+    });
+    $('sizes').append(b);
+  });
+
+  // custom colours: show the pickers, remember choices, quick ideas
+  const PRESETS = [['#1d1a4f', '#f8f1dc', '#ff7ab6'], ['#0b1f3a', '#ffffff', '#38bdf8'], ['#2b0f0f', '#fde7d4', '#f59e0b'], ['#f4f1ea', '#1c1c1c', '#e11d48'], ['#111111', '#f5f5f5', '#a3e635'], ['#e8f0ff', '#0f172a', '#4f46e5']];
+  PRESETS.forEach(([bg, text, accent]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.style.background = `linear-gradient(135deg, ${bg} 55%, ${accent} 55%)`;
+    b.setAttribute('aria-label', `Use background ${bg}, text ${text}, accent ${accent}`);
+    b.addEventListener('click', () => { form.c_bg.value = bg; form.c_text.value = text; form.c_accent.value = accent; form.dispatchEvent(new Event('input')); });
+    $('presets').append(b);
+  });
+  const KEEP = ['theme', 'c_bg', 'c_text', 'c_accent'];
+  try {
+    const saved = JSON.parse(localStorage.getItem('cover-colours') || '{}');
+    KEEP.forEach((k) => { if (!saved[k]) return; if (k === 'theme') { const r = form.querySelector(`[name=theme][value="${saved[k]}"]`); if (r) r.checked = true; } else form[k].value = saved[k]; });
+  } catch (e) {}
+  const syncCustom = () => { $('custom').hidden = values().theme !== 'custom'; };
+  syncCustom();
+
+  form.addEventListener('input', () => {
+    syncCustom(); render(); showFiles();
+    const d = values();
+    try { localStorage.setItem('cover-colours', JSON.stringify(Object.fromEntries(KEEP.map((k) => [k, d[k]])))); } catch (e) {}
+  });
+  form.addEventListener('submit', (e) => e.preventDefault());
+  $('dl-one').addEventListener('click', (e) => run(e.currentTarget, async () => { const blob = await render2blob(current); save(blob, filename(current, blob.type)); }));
+  $('dl-all').addEventListener('click', (e) => run(e.currentTarget, async () => save(await makeZip(), `${slug(values().name)}-covers.zip`)));
+
+  // typography panel
+  let active = 'name';
+  const tabs = $('type-tabs');
+  const ctl = (id) => $(id);
+  Object.entries(FONTS).forEach(([key, f]) => { const o = new Option(f.label, key); o.style.fontFamily = f.stack; ctl('ty-font').add(o); });
+  Object.entries(TEXTS).forEach(([k, v]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.k = k; b.textContent = v.label; b.setAttribute('aria-controls', 'type-panel');
+    b.addEventListener('click', () => { active = k; syncType(); });
+    tabs.append(b);
+  });
+  tabs.addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const keys = Object.keys(TEXTS); const i = keys.indexOf(active);
+    active = keys[(i + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length];
+    syncType(); tabs.querySelector(`[data-k="${active}"]`).focus();
+  });
+  const isChanged = (k) => Object.keys(TEXTS[k].def).some((p) => String(TYPE[k][p]) !== String(TEXTS[k].def[p]));
+  const sampleText = (k) => { const d = values(); const raw = { name: d.name, tagline: d.tagline || 'What it is', badge: d.badge || 'Coming soon', launch: d.launch || 'Launching soon', tags: d.tags.join(' · ') || 'WordPress', sign: 'abusayedrussell.com' }[k]; return applyCase(raw, TYPE[k].case); };
+  const syncType = () => {
+    const t = TYPE[active];
+    tabs.querySelectorAll('button').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.k === active)); b.tabIndex = b.dataset.k === active ? 0 : -1; b.classList.toggle('changed', isChanged(b.dataset.k)); });
+    ctl('ty-font').value = t.font;
+    const wsel = ctl('ty-weight'); wsel.innerHTML = '';
+    FONTS[t.font].weights.forEach((w) => wsel.add(new Option(`${WEIGHT_NAMES[w]} ${w}`, w)));
+    wsel.value = nearestWeight(t.font, t.weight); wsel.disabled = FONTS[t.font].weights.length < 2;
+    ctl('ty-case').value = t.case;
+    ctl('ty-size').value = t.size; $('o-size').textContent = `${t.size}%`;
+    ctl('ty-ls').value = t.ls; $('o-ls').textContent = `${(t.ls / 100).toFixed(2)} em`;
+    ctl('ty-lh').value = t.lh; $('o-lh').textContent = Number(t.lh).toFixed(2);
+    $('lh-wrap').hidden = !TEXTS[active].lines;
+    ctl('ty-italic').checked = t.italic;
+    ctl('ty-own').checked = t.own; ctl('ty-colour').value = t.colour; ctl('ty-colour').disabled = !t.own;
+    const smp = $('type-sample');
+    smp.textContent = sampleText(active);
+    smp.style.font = cssFont(active, 22); smp.style.letterSpacing = `${t.ls / 100}em`;
+    smp.style.color = t.own ? t.colour : 'var(--ink)';
+    smp.style.background = t.own && readable(t.colour) === C.ink ? 'var(--ink)' : 'var(--card)';
+  };
+  $('type-panel').addEventListener('input', (e) => {
+    const k = e.target.dataset.k; if (!k) return;
+    const t = TYPE[active];
+    if (e.target.type === 'checkbox') t[k] = e.target.checked;
+    else if (['weight', 'size', 'ls', 'lh'].includes(k)) t[k] = Number(e.target.value);
+    else t[k] = e.target.value;
+    if (k === 'font') t.weight = nearestWeight(t.font, t.weight);
+    saveType(); syncType();
+  });
+  $('ty-all').addEventListener('click', () => {
+    const { font, italic } = TYPE[active];
+    Object.keys(TYPE).forEach((k) => { TYPE[k].font = font; TYPE[k].italic = italic; TYPE[k].weight = nearestWeight(font, TYPE[k].weight); });
+    saveType(); syncType(); render(); showFiles();
+  });
+  $('ty-reset').addEventListener('click', () => { TYPE[active] = { ...TEXTS[active].def }; saveType(); syncType(); render(); showFiles(); });
+  $('ty-reset-all').addEventListener('click', () => { Object.keys(TEXTS).forEach((k) => { TYPE[k] = { ...TEXTS[k].def }; }); saveType(); syncType(); render(); showFiles(); });
+  form.addEventListener('input', () => { $('type-sample').textContent = sampleText(active); });
+  syncType();
+
+  ready.then(() => { render(); showFiles(); });
+})();
+</script>
+</body>
+</html>

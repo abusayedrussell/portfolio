@@ -1,0 +1,13 @@
+{
+  "name": "Abu Sayed Russell — WordPress, Laravel & Shopify Developer",
+  "short_name": "Russell",
+  "description": "WordPress, Laravel and Shopify developer in Bangladesh with 9+ years of experience.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#032b1a",
+  "theme_color": "#032b1a",
+  "icons": [
+    { "src": "/assets/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/assets/apple-touch-icon.png", "type": "image/png", "sizes": "180x180" }
+  ]
+}

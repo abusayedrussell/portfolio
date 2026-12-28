@@ -1,4 +1,11 @@
+# Every search engine and AI search crawler may read the site.
+# resume.html and tools/ are kept out of search results by a "noindex" tag inside each page,
+# so they are not blocked here: a blocked page can't be read, and its "noindex" would be missed.
 User-agent: *
 Allow: /
+Disallow: /send-mail.php
+Disallow: /send-mail-smtp.php
+Disallow: /send-mail-smtp.example.php
+Disallow: /email-template.php
 
 Sitemap: https://abusayedrussell.com/sitemap.xml

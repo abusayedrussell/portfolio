@@ -1,0 +1,46 @@
+/* The PDF tab of resume.html (assets/js/resume-pdf.js draws the pages) */
+.pdf.own { overflow: clip; background: #04140d; }
+.pdf.own[hidden] { display: none; }
+
+/* page number and zoom: stays under the top bar while the pages scroll */
+.pv-bar { position: sticky; top: var(--bar); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px 8px 20px; background: #04140d; color: #f8f1dc; border-bottom: 1px solid rgba(248, 241, 220, 0.12); font: 500 14px var(--mono); }
+.pv-zoom { display: flex; align-items: center; gap: 4px; }
+.pv-zoom button { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: 700 18px/1 var(--sans); cursor: pointer; transition: background-color 200ms; }
+.pv-zoom .pv-fit { min-width: 64px; font: 500 14px var(--mono); }
+.pv-zoom button:hover:not(:disabled) { background: rgba(180, 242, 46, 0.16); }
+.pv-zoom button:focus-visible { outline: 3px solid var(--lime); outline-offset: -3px; }
+.pv-zoom button:disabled { opacity: 0.35; cursor: default; }
+
+.pv-pages { overflow-x: auto; overflow-y: hidden; }
+.pv-wait { margin: 0; padding: 64px 24px; text-align: center; color: #f8f1dc; }
+.pv-page { position: relative; margin: 0 auto; background: #0e2a1e; --total-scale-factor: calc(var(--w) / var(--pt)); width: calc(var(--w) * 1px); aspect-ratio: var(--ratio); }
+.pv-page + .pv-page { margin-top: 12px; }
+.pv-page canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* invisible text over the picture of the page, so it can be selected, copied and found with Ctrl+F (from PDF.js) */
+.pv-text { position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial; letter-spacing: normal; word-spacing: normal; -webkit-text-size-adjust: none; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
+.pv-text :is(span, br) { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+.pv-text > :not(.markedContent), .pv-text .markedContent span:not(.markedContent) { --font-height: 0; --scale-x: 1; --rotate: 0deg; font-size: calc(var(--text-scale-factor) * var(--font-height)); transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
+.pv-text .markedContent { display: contents; }
+.pv-text ::selection { background: rgba(180, 242, 46, 0.35); color: transparent; }
+
+/* links: the soft lime hover */
+.pv-link { position: absolute; border-radius: 999px; transition: background-color 200ms, box-shadow 200ms; }
+.pv-link:hover { background: rgba(180, 242, 46, 0.16); box-shadow: 0 0 0 1.5px var(--lime); }
+.pv-link:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+
+@media (max-width: 760px) { .pv-bar { padding-left: 16px; } .pv-zoom button { min-width: 44px; height: 44px; } }
+
+/* light theme: the light PDF, with a light bar */
+[data-theme="light"] .pdf.own { background: #d9d2b8; }
+[data-theme="light"] .pv-bar { background: #f8f1dc; color: #0a2216; border-bottom-color: #d9d2b8; }
+[data-theme="light"] .pv-zoom button:hover:not(:disabled) { background: #e8dfc0; }
+[data-theme="light"] .pv-zoom button:focus-visible { outline-color: #ea5a2c; }
+[data-theme="light"] .pv-wait { color: #0a2216; }
+[data-theme="light"] .pv-page { background: #fff; }
+/* links on white paper; page 1 has them on the dark header, where lime reads better */
+[data-theme="light"] .pv-page:not(:first-child) .pv-link:hover { background: rgba(234, 90, 44, 0.12); box-shadow: 0 0 0 1.5px #b33a10; }
+.pv-link.is-text::before { content: ''; position: absolute; inset: -2px -7px; border-radius: 6px; transition: background-color 200ms, box-shadow 200ms; }
+.pv-page .pv-link.is-text:hover, [data-theme="light"] .pv-page:not(:first-child) .pv-link.is-text:hover { background: none; box-shadow: none; }
+.pv-link.is-text:hover::before { background: rgba(180, 242, 46, 0.16); box-shadow: 0 0 0 1.5px var(--lime); }
+[data-theme="light"] .pv-link.is-text:hover::before { background: rgba(234, 90, 44, 0.12); box-shadow: 0 0 0 1.5px #b33a10; }
